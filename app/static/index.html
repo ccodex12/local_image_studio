@@ -1,0 +1,198 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Local Image Studio</title>
+<style>
+:root{color-scheme:dark;--bg:#101114;--panel:#191b20;--panel2:#22252c;--line:#30343d;--text:#edf0f5;--muted:#9da5b2;--accent:#9b8cff;--green:#83d6a5}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--text);font:15px/1.5 Inter,system-ui,Segoe UI,sans-serif;height:100dvh;overflow:hidden}button,input,textarea{font:inherit}button{cursor:pointer;border:1px solid var(--line);background:var(--panel2);color:var(--text);border-radius:10px;padding:9px 13px}button:hover{border-color:var(--accent)}.app{display:grid;grid-template-columns:260px 1fr;height:100%;min-height:0}.side{background:#15171b;border-right:1px solid var(--line);padding:16px;display:flex;flex-direction:column;gap:12px;min-width:0}.brand{font-weight:700;font-size:17px}.sub{color:var(--muted);font-size:12px}.side button.primary,.send{background:var(--accent);color:#15131e;border:0;font-weight:650}.chatlist{overflow:auto;display:flex;flex-direction:column;gap:6px}.chatrow{display:flex;align-items:center;gap:5px}.chatitem{flex:1;min-width:0;text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.deletechat{flex:0 0 auto;padding:6px 8px;color:#c5c9d2;background:transparent;border-color:transparent}.deletechat:hover{color:#ff9999;border-color:#704044}.chatitem.active{border-color:var(--accent);background:#2b2840}.sidebottom{margin-top:auto;display:grid;gap:8px}.main{display:flex;flex-direction:column;min-width:0;min-height:0;height:100%}.top{height:60px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 22px}.status{font-size:12px;color:var(--green)}.messages{flex:1;overflow:auto;padding:24px max(20px,calc((100% - 850px)/2));display:flex;flex-direction:column;gap:18px}.empty{margin:auto;text-align:center;color:var(--muted);max-width:560px}.empty h1{color:var(--text);font-size:26px}.bubble{max-width:850px;border:1px solid var(--line);border-radius:16px;padding:14px 16px;white-space:pre-wrap;overflow-wrap:anywhere}.user{align-self:flex-end;background:#282638}.assistant{align-self:flex-start;background:var(--panel)}.meta{font-size:11px;color:var(--muted);margin-bottom:6px}.image{max-width:min(100%,700px);border-radius:12px;border:1px solid var(--line);display:block;margin-top:12px}.promptbox{max-width:900px;width:calc(100% - 32px);margin:0 auto;flex-shrink:0;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:12px 12px calc(12px + env(safe-area-inset-bottom))}.promptbox textarea{width:100%;resize:vertical;min-height:65px;max-height:200px;background:transparent;color:var(--text);border:0;outline:0;padding:4px}.controls{display:flex;justify-content:space-between;align-items:center;gap:10px}.leftcontrols{display:flex;gap:8px;align-items:center}.hint{font-size:11px;color:var(--muted)}.modal{position:fixed;inset:0;background:#0009;display:none;align-items:center;justify-content:center;padding:20px}.modal.open{display:flex}.dialog{width:min(620px,100%);max-height:85vh;overflow:auto;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:18px}.memory{border:1px solid var(--line);border-radius:10px;padding:10px;margin:8px 0}.memory small{color:var(--muted)}.memory button{float:right;padding:3px 8px}.character-field{width:100%;padding:10px;margin:6px 0 12px;background:#111;border:1px solid var(--line);color:var(--text);border-radius:8px}.character-gallery{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px;margin:12px 0}.character-photo{position:relative;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:#111}.character-photo img{display:block;width:100%;aspect-ratio:1;object-fit:cover}.character-photo button{position:absolute;right:5px;top:5px;padding:3px 8px;background:#17191ddd}.character-actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.err{color:#ff9999;font-size:13px;padding:0 8px}.mobile-menu{display:none;background:transparent;border:1px solid var(--line);font-size:20px;padding:5px 10px;margin-right:10px}.top-left{display:flex;align-items:center;min-width:0}.drawer-backdrop{display:none}@media(max-width:720px){.app{grid-template-columns:1fr}.side{display:flex;position:fixed;z-index:41;inset:0 auto 0 0;width:min(300px,85vw);height:100dvh;transform:translateX(-105%);transition:transform .22s ease;box-shadow:12px 0 32px #0008}.side.mobile-open{transform:translateX(0)}.drawer-backdrop.open{display:block;position:fixed;z-index:40;inset:0;background:#0009}.mobile-menu{display:inline-flex;align-items:center;justify-content:center}.top{padding:0 14px}.messages{padding:16px}.hint{display:none}}
+
+/* Generated-image lightbox: desktop wheel/drag and mobile pinch/pan */
+.image{cursor:zoom-in;transition:border-color .15s ease}.image:hover{border-color:var(--accent)}
+.image-viewer{position:fixed;inset:0;z-index:1000;background:rgba(5,6,9,.97);display:none;flex-direction:column;padding:12px;padding-top:max(8px,env(safe-area-inset-top));padding-bottom:max(8px,env(safe-area-inset-bottom));}
+.image-viewer.open{display:flex}
+.image-viewer-toolbar{display:flex;align-items:center;justify-content:flex-end;gap:8px;flex-wrap:wrap;min-height:48px;flex:0 0 auto}
+.image-viewer-toolbar button{min-width:44px;min-height:44px;padding:9px 13px;background:#22252c;border-color:#444956;color:#edf0f5;touch-action:manipulation}
+.image-viewer-toolbar .viewer-spacer{flex:1}
+.image-viewer-stage{flex:1;min-height:0;min-width:0;display:flex;align-items:center;justify-content:center;overflow:hidden;touch-action:none;overscroll-behavior:contain;}
+.image-viewer-stage img{display:block;max-width:100%;max-height:100%;width:auto;height:auto;object-fit:contain;transform-origin:center center;user-select:none;-webkit-user-select:none;-webkit-user-drag:none;touch-action:none;cursor:grab;will-change:transform}
+.image-viewer-stage img.dragging{cursor:grabbing}
+.image-viewer-help{color:#aeb5c2;text-align:center;font-size:12px;padding:8px 0 2px;flex:0 0 auto}
+@media(max-width:720px){.image-viewer{padding-left:8px;padding-right:8px}.image-viewer-toolbar{justify-content:space-between;gap:6px}.image-viewer-toolbar button{flex:1;min-width:0;padding:9px 8px;font-size:14px}.image-viewer-toolbar .viewer-spacer{display:none}.image-viewer-toolbar #viewerClose{flex:1.25}.image-viewer-help{font-size:11px;padding:6px 2px calc(4px + env(safe-area-inset-bottom))}}
+@media(max-width:380px){.image-viewer-toolbar{gap:4px}.image-viewer-toolbar button{font-size:12px;padding:8px 5px}}
+</style></head>
+<body><div class="app">
+<div class="drawer-backdrop" id="drawerBackdrop"></div><aside class="side" id="sidebar"><div><div class="brand">✦ Local Image Studio</div><div class="sub">Your private conversational image lab</div></div><button class="primary" id="newChat">＋ New chat</button><div class="sub">RECENT CHATS</div><div class="chatlist" id="chatList"></div><div class="sidebottom"><button id="charactersBtn">👤 Characters</button><button id="memBtn">🧠 Persistent memories</button><div class="sub">Runs locally · API calls use your selected provider</div></div></aside>
+<main class="main"><header class="top"><div class="top-left"><button class="mobile-menu" id="mobileMenu" aria-label="Open sidebar">☰</button><div><b id="chatTitle">New chat</b><div class="sub">Describe naturally. Refine through conversation.</div></div></div><div class="status" id="status">Connecting…</div></header><section class="messages" id="messages"><div class="empty"><h1>What would you like to create?</h1><p>Describe a scene in everyday language. The assistant will help shape the prompt, then your local ComfyUI workflow renders it.</p></div></section><div class="err" id="error"></div><form class="promptbox" id="chatForm"><textarea id="message" placeholder="Describe an image, ask a question, or refine your last scene…" required></textarea><div class="controls"><div class="leftcontrols"><span class="hint">Enter to send · Shift+Enter for newline</span></div><button class="send" id="sendBtn">Send ↗</button></div></form></main></div>
+<div class="modal" id="memoryModal"><div class="dialog"><div style="display:flex;justify-content:space-between;align-items:center"><h2>Persistent memories</h2><button id="closeMem">✕</button></div><p class="sub">These facts can be retrieved in future conversations. Delete anything you don't want retained.</p><div id="memoryList"></div><h3>Add a memory</h3><input id="mCategory" placeholder="Category (e.g. character)" style="width:100%;padding:9px;margin:5px 0;background:#111;border:1px solid var(--line);color:var(--text);border-radius:8px"><input id="mSubject" placeholder="Subject / character name" style="width:100%;padding:9px;margin:5px 0;background:#111;border:1px solid var(--line);color:var(--text);border-radius:8px"><textarea id="mContent" placeholder="What should be remembered?" style="width:100%;padding:9px;margin:5px 0;background:#111;border:1px solid var(--line);color:var(--text);border-radius:8px"></textarea><button class="primary" id="addMemory">Save memory</button></div></div>
+<div class="modal" id="characterModal"><div class="dialog">
+<div style="display:flex;justify-content:space-between;align-items:center"><h2>Character profiles</h2><button id="closeCharacters">✕</button></div>
+<p class="sub">Edit a character's stable appearance and manage their reference photos.</p>
+<label for="characterSelect" class="sub">Character</label>
+<div class="character-actions"><select id="characterSelect" class="character-field" style="flex:1"></select><button type="button" id="newCharacter">＋ New character</button></div>
+<label for="characterName" class="sub">Name</label>
+<input id="characterName" class="character-field" maxlength="100">
+<label for="characterProfile" class="sub">Visual profile</label>
+<textarea id="characterProfile" class="character-field" rows="9" maxlength="5000"></textarea>
+<div class="character-actions"><button class="primary" id="saveCharacter">Save profile</button><label for="referenceUpload" style="display:inline-block"><button type="button" id="chooseReference">＋ Add reference photos</button></label><input id="referenceUpload" type="file" accept=".png,.jpg,.jpeg,.webp,image/png,image/jpeg,image/webp" multiple hidden></div>
+<h3>Reference photos</h3><div class="sub" id="referenceHint">Photos saved in this character's reference folder will appear here.</div>
+<div class="character-gallery" id="characterGallery"></div>
+<div class="err" id="characterError"></div>
+</div></div>
+
+<div class="image-viewer" id="imageViewer" role="dialog" aria-modal="true" aria-label="Generated image viewer">
+  <div class="image-viewer-toolbar">
+    <button type="button" id="viewerZoomOut" title="Zoom out" aria-label="Zoom out">−</button>
+    <button type="button" id="viewerZoomIn" title="Zoom in" aria-label="Zoom in">＋</button>
+    <button type="button" id="viewerReset" title="Fit image" aria-label="Fit image">Fit / Reset</button>
+    <span class="viewer-spacer"></span>
+    <button type="button" id="viewerClose" title="Close image" aria-label="Close image">✕ Close</button>
+  </div>
+  <div class="image-viewer-stage" id="viewerStage"><img id="viewerImage" alt="Expanded generated image"></div>
+  <div class="image-viewer-help">Pinch to zoom · Drag with one finger to pan · Use − / ＋ / Fit · Tap Close to exit</div>
+</div>
+<script>
+let currentId=null,lastPrompt='';const $=id=>document.getElementById(id);
+async function api(url,opts={}){const r=await fetch(url,{headers:{'Content-Type':'application/json',...(opts.headers||{})},...opts});let d;try{d=await r.json()}catch{d={detail:await r.text()}}if(!r.ok)throw new Error(d.detail||r.statusText);return d}
+function escapeHtml(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function addBubble(role,text,imagePath=null,meta=''){const empty=document.querySelector('.empty');if(empty)empty.remove();const div=document.createElement('div');div.className='bubble '+role;div.innerHTML=(meta?`<div class="meta">${escapeHtml(meta)}</div>`:'')+`<div>${escapeHtml(text)}</div>`+(imagePath?`<img class="image" src="${escapeHtml(imagePath)}" alt="Generated image" title="Click to zoom" onclick="openImageViewer(this.src,this.alt)">`:'');$('messages').appendChild(div);$('messages').scrollTop=$('messages').scrollHeight;return div}
+
+let viewerScale=1,viewerX=0,viewerY=0;
+const viewerPointers=new Map();let viewerGesture=null;
+function updateViewerTransform(){const img=$('viewerImage');img.style.transform=`translate(${viewerX}px,${viewerY}px) scale(${viewerScale})`;}
+function setViewerScale(next){viewerScale=Math.max(1,Math.min(6,next));if(viewerScale===1){viewerX=0;viewerY=0}updateViewerTransform()}
+function openImageViewer(src,alt='Generated image'){$('viewerImage').src=src;$('viewerImage').alt=alt||'Generated image';viewerScale=1;viewerX=0;viewerY=0;viewerPointers.clear();viewerGesture=null;updateViewerTransform();$('imageViewer').classList.add('open');document.body.style.overflow='hidden';$('viewerClose').focus()}
+function closeImageViewer(){$('imageViewer').classList.remove('open');document.body.style.overflow='';$('viewerImage').src='';viewerPointers.clear();viewerGesture=null;$('viewerImage').classList.remove('dragging')}
+$('viewerZoomIn').onclick=()=>setViewerScale(viewerScale+0.25);
+$('viewerZoomOut').onclick=()=>setViewerScale(viewerScale-0.25);
+$('viewerReset').onclick=()=>setViewerScale(1);
+$('viewerClose').onclick=closeImageViewer;
+$('imageViewer').addEventListener('click',e=>{if(e.target===$('imageViewer'))closeImageViewer()});
+$('viewerStage').addEventListener('wheel',e=>{e.preventDefault();setViewerScale(viewerScale*(e.deltaY<0?1.15:1/1.15))},{passive:false});
+$('viewerImage').addEventListener('dblclick',e=>{e.preventDefault();setViewerScale(viewerScale===1?2:1)});
+function pointerDistance(a,b){return Math.hypot(a.x-b.x,a.y-b.y)}
+function pointerCenter(a,b){return{x:(a.x+b.x)/2,y:(a.y+b.y)/2}}
+const viewerStage=$('viewerStage');
+viewerStage.addEventListener('pointerdown',e=>{
+  if(e.pointerType==='mouse'&&e.button!==0)return;
+  viewerStage.setPointerCapture(e.pointerId);viewerPointers.set(e.pointerId,{x:e.clientX,y:e.clientY});
+  if(viewerPointers.size===2){const [a,b]=[...viewerPointers.values()];viewerGesture={type:'pinch',distance:Math.max(1,pointerDistance(a,b)),scale:viewerScale,center:pointerCenter(a,b),x:viewerX,y:viewerY};$('viewerImage').classList.remove('dragging')}
+  else if(viewerPointers.size===1&&viewerScale>1){viewerGesture={type:'pan',x:e.clientX,y:e.clientY,baseX:viewerX,baseY:viewerY};$('viewerImage').classList.add('dragging')}
+});
+viewerStage.addEventListener('pointermove',e=>{
+  if(!viewerPointers.has(e.pointerId))return;viewerPointers.set(e.pointerId,{x:e.clientX,y:e.clientY});
+  if(viewerPointers.size>=2){const [a,b]=[...viewerPointers.values()];const center=pointerCenter(a,b);if(!viewerGesture||viewerGesture.type!=='pinch')viewerGesture={type:'pinch',distance:Math.max(1,pointerDistance(a,b)),scale:viewerScale,center,x:viewerX,y:viewerY};const g=viewerGesture;setViewerScale(g.scale*pointerDistance(a,b)/g.distance);viewerX=g.x+(center.x-g.center.x);viewerY=g.y+(center.y-g.center.y);updateViewerTransform()}
+  else if(viewerGesture?.type==='pan'&&viewerScale>1){viewerX=viewerGesture.baseX+(e.clientX-viewerGesture.x);viewerY=viewerGesture.baseY+(e.clientY-viewerGesture.y);updateViewerTransform()}
+});
+function finishViewerPointer(e){viewerPointers.delete(e.pointerId);if(viewerPointers.size===1){const [remainingId,p]=[...viewerPointers.entries()][0];viewerGesture=viewerScale>1?{type:'pan',x:p.x,y:p.y,baseX:viewerX,baseY:viewerY}:null}else if(viewerPointers.size===0){viewerGesture=null;$('viewerImage').classList.remove('dragging')}else if(viewerPointers.size>=2){const [a,b]=[...viewerPointers.values()];viewerGesture={type:'pinch',distance:Math.max(1,pointerDistance(a,b)),scale:viewerScale,center:pointerCenter(a,b),x:viewerX,y:viewerY}}}
+viewerStage.addEventListener('pointerup',finishViewerPointer);viewerStage.addEventListener('pointercancel',finishViewerPointer);viewerStage.addEventListener('lostpointercapture',finishViewerPointer);
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('imageViewer').classList.contains('open'))closeImageViewer()});
+
+async function loadChats(){const chats=await api('/api/conversations');$('chatList').innerHTML='';chats.forEach(c=>{const row=document.createElement('div');row.className='chatrow';const b=document.createElement('button');b.className='chatitem'+(c.id===currentId?' active':'');b.textContent=c.title;b.title=c.title;b.onclick=()=>{openChat(c.id);closeDrawer()};const del=document.createElement('button');del.className='deletechat';del.type='button';del.title='Delete conversation';del.setAttribute('aria-label','Delete '+c.title);del.textContent='🗑';del.onclick=()=>deleteChat(c.id,c.title);row.append(b,del);$('chatList').appendChild(row)})}
+async function deleteChat(id,title){if(!window.confirm(`Delete conversation “${title}”? This will delete its messages too. Generated image files and saved character profiles will remain.`))return;try{await api('/api/conversations/'+encodeURIComponent(id),{method:'DELETE'});if(currentId===id){currentId=null;lastPrompt='';const remaining=await api('/api/conversations');if(remaining.length){await openChat(remaining[0].id)}else{startBlankChat()}}else{await loadChats()}}catch(e){$('error').textContent='Could not delete conversation: '+e.message}}
+function closeDrawer(){$('sidebar').classList.remove('mobile-open');$('drawerBackdrop').classList.remove('open')}
+function startBlankChat(){currentId=null;lastPrompt='';$('chatTitle').textContent='New chat';$('messages').innerHTML='<div class="empty"><h1>What would you like to create?</h1><p>Describe a scene in everyday language. The assistant will help shape the prompt, then your local ComfyUI workflow renders it.</p></div>';$('error').textContent='';closeDrawer();loadChats()}
+function titleFromMessage(text){let title=String(text||'').replace(/\s+/g,' ').trim().replace(/[.!?。！？]+$/,'');if(title.length>46){title=title.slice(0,43).replace(/\s+\S*$/,'')+'…'}return title||'New conversation'}
+async function newChat(){startBlankChat()}
+async function openChat(id){currentId=id;const c=await api('/api/conversations/'+id);$('chatTitle').textContent=c.title;$('messages').innerHTML='';if(!c.messages.length)$('messages').innerHTML='<div class="empty"><h1>What would you like to create?</h1><p>Describe naturally. Refine through conversation.</p></div>';c.messages.forEach(m=>addBubble(m.role,m.content,m.image_path,m.role==='assistant'?'Assistant':''));await loadChats()}
+async function sendMessage(text){if(!currentId){const c=await api('/api/conversations',{method:'POST',body:JSON.stringify({title:titleFromMessage(text)})});currentId=c.id;$('chatTitle').textContent=c.title;await loadChats()}$('error').textContent='';addBubble('user',text);$('sendBtn').disabled=true;$('status').textContent='Thinking…';try{const r=await api('/api/chat',{method:'POST',body:JSON.stringify({conversation_id:currentId,message:text})});lastPrompt=r.image_prompt||'';const b=addBubble('assistant',r.reply,null,'Assistant · '+r.provider);if(r.image_requested&&lastPrompt){const actions=document.createElement('div');actions.style.marginTop='12px';actions.innerHTML=`<button class="primary">Generate image locally ↗</button><details style="margin-top:8px"><summary class="sub">View image prompt</summary><pre style="white-space:pre-wrap">${escapeHtml(lastPrompt)}</pre></details>`;actions.querySelector('button').onclick=()=>generate(lastPrompt,'',actions);b.appendChild(actions)}await loadChats()}catch(e){$('error').textContent=e.message;$('status').textContent='Error'}finally{$('sendBtn').disabled=false;if($('status').textContent!=='Error')$('status').textContent='Ready'}}
+async function generate(prompt,negative='',container){$('status').textContent='Rendering on RTX 4080…';if(container)container.querySelector('button').disabled=true;try{const r=await api('/api/generate',{method:'POST',body:JSON.stringify({conversation_id:currentId,prompt,negative_prompt:negative})});addBubble('assistant','Image generated.',r.url,'Local ComfyUI');$('status').textContent='Ready'}catch(e){$('error').textContent=e.message;$('status').textContent='Render error'}finally{if(container)container.querySelector('button').disabled=false}}
+$('chatForm').onsubmit=e=>{e.preventDefault();const t=$('message').value.trim();if(!t)return;$('message').value='';sendMessage(t)};$('message').onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();$('chatForm').requestSubmit()}};$('newChat').onclick=newChat;
+async function showMemories(){const list=await api('/api/memories');$('memoryList').innerHTML='';list.forEach(m=>{const d=document.createElement('div');d.className='memory';d.innerHTML=`<button title="Forget">×</button><b>${escapeHtml(m.subject)}</b> <small>${escapeHtml(m.category)}</small><div>${escapeHtml(m.content)}</div>`;d.querySelector('button').onclick=async()=>{await api('/api/memories/'+m.id,{method:'DELETE'});showMemories()};$('memoryList').appendChild(d)});if(!list.length)$('memoryList').innerHTML='<p class="sub">No saved memories yet.</p>';$('memoryModal').classList.add('open')}
+$('memBtn').onclick=()=>{closeDrawer();showMemories()};$('mobileMenu').onclick=()=>{$('sidebar').classList.add('mobile-open');$('drawerBackdrop').classList.add('open')};$('drawerBackdrop').onclick=closeDrawer;$('closeMem').onclick=()=>$('memoryModal').classList.remove('open');$('addMemory').onclick=async()=>{await api('/api/memories',{method:'POST',body:JSON.stringify({category:$('mCategory').value||'general',subject:$('mSubject').value||'general',content:$('mContent').value})});$('mContent').value='';showMemories()};
+
+let selectedCharacterId=null;
+const defaultRadhikaProfile=`Radhika is a 29-year-old adult woman with a warm, fair complexion, subtle golden-warm undertones and naturally consistent skin colouring.
+
+She has a distinctive oval-shaped face, expressive deep brown eyes, defined eyebrows, an elegant nose, naturally full lips and balanced, well-defined facial features. Her hair is long, voluminous and naturally wavy, medium-to-dark brown with subtle warm highlights.
+
+Her physique is curvy and athletic, with a clearly defined waist, fuller proportionate hips, shapely thighs and naturally balanced upper-body proportions. Her figure should look realistic and fit, never exaggerated or artificially altered.
+
+Preserve her facial structure, eye shape, nose, lips, complexion, hair colour, hairstyle and overall body proportions across images. Maintain realistic skin texture and natural anatomy.`;
+async function loadCharacterProfiles(){
+  const characters=await api('/api/characters');
+  $('characterSelect').innerHTML='';
+  if(!characters.length){
+    $('characterName').value='';$('characterProfile').value='';
+    $('characterGallery').innerHTML='<p class="sub">No character profiles found. Create one through the character API first.</p>';
+    selectedCharacterId=null;return;
+  }
+  characters.forEach(c=>{const o=document.createElement('option');o.value=c.id;o.textContent=c.name;$('characterSelect').appendChild(o)});
+  const preferred=characters.find(c=>c.name.toLowerCase()==='radhika');
+  selectedCharacterId=preferred?preferred.id:characters[0].id;
+  $('characterSelect').value=String(selectedCharacterId);
+  await loadSelectedCharacter();
+}
+async function loadSelectedCharacter(){
+  selectedCharacterId=Number($('characterSelect').value);
+  const c=await api('/api/characters/'+selectedCharacterId);
+  $('characterName').value=c.name||'';
+  $('characterProfile').value=c.profile||'';
+  await loadCharacterReferences();
+}
+async function loadCharacterReferences(){
+  const refs=await api('/api/characters/'+selectedCharacterId+'/reference-images');
+  $('characterGallery').innerHTML='';
+  if(!refs.length){$('characterGallery').innerHTML='<p class="sub">No reference photos registered yet. Add photos here, or place them in the character reference folder and refresh this view.</p>';return}
+  refs.forEach(ref=>{
+    const card=document.createElement('div');card.className='character-photo';
+    const img=document.createElement('img');img.src=ref.url;img.alt='Character reference photo';
+    const del=document.createElement('button');del.type='button';del.textContent='×';del.title='Remove reference photo';
+    del.onclick=async()=>{if(!confirm('Remove this reference photo from the character?'))return;try{await api('/api/characters/'+selectedCharacterId+'/reference-images/'+ref.id,{method:'DELETE'});await loadCharacterReferences()}catch(e){$('characterError').textContent=e.message}};
+    card.append(img,del);$('characterGallery').appendChild(card);
+  });
+}
+async function openCharacters(){
+  $('characterError').textContent='';
+  $('saveCharacter').textContent='Save profile';
+  $('characterModal').classList.add('open');
+  try{await loadCharacterProfiles()}catch(e){$('characterError').textContent='Could not load characters: '+e.message}
+}
+$('charactersBtn').onclick=()=>{closeDrawer();openCharacters()};
+$('closeCharacters').onclick=()=>$('characterModal').classList.remove('open');
+$('characterSelect').onchange=()=>loadSelectedCharacter().catch(e=>$('characterError').textContent=e.message);
+$('newCharacter').onclick=()=>{
+  selectedCharacterId=null;
+  $('characterSelect').value='';
+  $('characterName').value='';
+  $('characterProfile').value='';
+  $('characterGallery').innerHTML='<p class="sub">Save this character first, then add reference photos.</p>';
+  $('saveCharacter').textContent='Create character';
+  $('characterError').textContent='Enter a name and visual profile, then create the character.';
+  $('characterName').focus();
+};
+$('saveCharacter').onclick=async()=>{
+  try{
+    const body=JSON.stringify({name:$('characterName').value.trim(),profile:$('characterProfile').value.trim()});
+    const created=selectedCharacterId===null;
+    const updated=created
+      ? await api('/api/characters',{method:'POST',body})
+      : await api('/api/characters/'+selectedCharacterId,{method:'PUT',body});
+    selectedCharacterId=updated.id;
+    $('characterError').textContent=created?'Character created. You can now add reference photos.':'Profile saved.';
+    $('saveCharacter').textContent='Save profile';
+    await loadCharacterProfiles();
+    $('characterSelect').value=String(selectedCharacterId);
+    await loadSelectedCharacter();
+  }catch(e){$('characterError').textContent='Could not save character: '+e.message}
+};
+$('chooseReference').onclick=()=>$('referenceUpload').click();
+$('referenceUpload').onchange=async()=>{
+  const files=Array.from($('referenceUpload').files||[]);
+  $('characterError').textContent='';
+  for(const file of files){
+    const form=new FormData();form.append('file',file);
+    try{
+      const response=await fetch('/api/characters/'+selectedCharacterId+'/reference-images',{method:'POST',body:form});
+      const result=await response.json();
+      if(!response.ok)throw new Error(result.detail||response.statusText);
+    }catch(e){$('characterError').textContent='Upload stopped: '+e.message;break}
+  }
+  $('referenceUpload').value='';
+  try{await loadCharacterReferences()}catch(e){$('characterError').textContent=e.message}
+};
+
+(async()=>{try{await api('/api/health');$('status').textContent='Backend connected';await loadChats();const chats=await api('/api/conversations');if(chats.length)await openChat(chats[0].id);else startBlankChat()}catch(e){$('status').textContent='Backend offline';$('error').textContent=e.message}})();
+</script></body></html>
